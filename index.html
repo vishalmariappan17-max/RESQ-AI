@@ -1,16 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RESQ AI – Intelligent Emergency First Aid Assistant</title>
-  <meta name="description" content="Immediate AI-powered first-aid guidance and quick location of nearby hospitals and ambulance services during medical emergencies.">
-  <meta name="keywords" content="First Aid, Medical Emergency, AI Health Assistant, Hospital Finder, Ambulance Services, Emergency SOS, Rescue AI">
+  <meta name="description"
+    content="Immediate AI-powered first-aid guidance and quick location of nearby hospitals and ambulance services during medical emergencies.">
+  <meta name="keywords"
+    content="First Aid, Medical Emergency, AI Health Assistant, Hospital Finder, Ambulance Services, Emergency SOS, Rescue AI">
+  <link rel="manifest" href="./manifest.webmanifest">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
 
   <!-- Leaflet CSS for Maps -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
@@ -23,12 +29,13 @@
 
   <link rel="stylesheet" href="./src/style.css">
 </head>
+
 <body class="bg-slate-50 text-slate-800 antialiased font-sans">
-  
+
   <!-- Navigation Bar -->
   <header class="navbar-sticky">
     <div class="container mx-auto px-4 flex items-center justify-between h-20">
-      
+
       <!-- Brand Logo -->
       <a href="#home" class="nav-brand flex items-center gap-3 group">
         <div class="brand-icon-wrapper flex items-center justify-center">
@@ -45,75 +52,103 @@
         <a href="#home" class="nav-link active" data-target="home-section">
           <i data-lucide="home" class="w-4 h-4"></i> Home
         </a>
-        <a href="#quick-guides" class="nav-link" data-target="guides-section">
-          <i data-lucide="zap" class="w-4 h-4"></i> Emergency Protocols
-        </a>
-        <a href="#ai-assistant" class="nav-link" data-target="chatbot-section">
-          <i data-lucide="bot" class="w-4 h-4"></i> AI First-Aid
-        </a>
         <a href="#hospitals" class="nav-link" data-target="hospitals-section">
           <i data-lucide="map-pin" class="w-4 h-4"></i> Nearby Hospitals
         </a>
-        <a href="#emergency-contacts" class="nav-link" data-target="contacts-section">
-          <i data-lucide="phone-call" class="w-4 h-4"></i> Hotlines
+        <a href="#emergency-network" class="nav-link" data-target="emergency-network-section"
+          data-network-role="HOSPITAL">
+          <i data-lucide="hospital" class="w-4 h-4"></i> Hospital Portal
         </a>
-        <a href="#about" class="nav-link" data-target="about-section">
-          <i data-lucide="info" class="w-4 h-4"></i> About
+        <a href="#emergency-network" class="nav-link" data-target="emergency-network-section"
+          data-network-role="AMBULANCE_DRIVER">
+          <i data-lucide="ambulance" class="w-4 h-4"></i> Ambulance Login
+        </a>
+        <a href="#emergency-network" class="nav-link" data-target="emergency-network-section" data-network-role="ADMIN">
+          <i data-lucide="shield-check" class="w-4 h-4"></i> Admin Portal
         </a>
       </nav>
 
       <!-- Right Action Items -->
       <div class="hidden lg:flex items-center gap-3">
-        <!-- Audio Siren Alarm Toggle -->
-        <button id="siren-toggle-btn" class="btn btn-outline-danger flex items-center gap-2" title="Play Loud Emergency Siren to Alert Help">
-          <i data-lucide="siren" class="w-4 h-4 text-red-500 siren-icon"></i>
-          <span id="siren-btn-text">Siren Alarm</span>
-        </button>
-
-        <!-- Gemini API Key Config -->
-        <button id="api-key-modal-btn" class="btn btn-ghost" title="Configure Gemini API Key">
-          <i data-lucide="key" class="w-4 h-4"></i>
+        <!-- Submit Complaint Button -->
+        <button id="open-complaint-modal-btn"
+          class="btn btn-outline text-slate-700 flex items-center gap-1.5 text-xs py-2 px-3">
+          <i data-lucide="message-square-warning" class="w-4 h-4 text-amber-600"></i>
+          <span>Submit Complaint</span>
         </button>
 
         <!-- Direct Emergency Call -->
-        <a href="tel:108" class="btn btn-emergency-direct flex items-center gap-2">
+        <a href="tel:108" class="btn btn-emergency-direct flex items-center gap-2 text-xs py-2 px-3">
           <i data-lucide="phone" class="w-4 h-4"></i>
           <span>Call 108 / 911</span>
         </a>
       </div>
 
       <!-- Mobile Hamburger Button -->
-      <button id="mobile-menu-btn" class="md:hidden btn-icon" aria-label="Toggle Mobile Menu">
-        <i data-lucide="menu" class="w-6 h-6"></i>
+      <button id="mobile-menu-btn"
+        class="md:hidden flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl border border-slate-200 font-bold text-xs shadow-sm transition-all"
+        aria-label="Toggle Mobile Menu">
+        <i data-lucide="menu" class="w-5 h-5 text-blue-600"></i>
+        <span>Menu</span>
       </button>
 
+    </div>
+
+    <!-- Mobile Horizontal Quick Bar (ALWAYS Visible on Mobile Screens) -->
+    <div
+      class="md:hidden px-4 py-2 border-t border-slate-200/80 bg-slate-50/95 overflow-x-auto flex items-center gap-2 text-xs shadow-inner">
+      <a href="#home"
+        class="mobile-nav-chip font-bold px-3 py-1.5 rounded-full bg-white text-slate-700 border border-slate-200 shadow-sm shrink-0 flex items-center gap-1.5"
+        data-target="home-section">
+        <i data-lucide="home" class="w-3.5 h-3.5 text-blue-600"></i> Home
+      </a>
+      <a href="#hospitals"
+        class="mobile-nav-chip font-bold px-3 py-1.5 rounded-full bg-white text-slate-700 border border-slate-200 shadow-sm shrink-0 flex items-center gap-1.5"
+        data-target="hospitals-section">
+        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-blue-600"></i> Hospitals
+      </a>
+      <button
+        class="mobile-nav-chip font-extrabold px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 shadow-sm shrink-0 flex items-center gap-1.5"
+        data-network-role="HOSPITAL">
+        <i data-lucide="hospital" class="w-3.5 h-3.5 text-blue-600"></i> Hospital Portal
+      </button>
+      <button
+        class="mobile-nav-chip font-extrabold px-3 py-1.5 rounded-full bg-red-50 text-red-700 border border-red-200 shadow-sm shrink-0 flex items-center gap-1.5"
+        data-network-role="AMBULANCE_DRIVER">
+        <i data-lucide="ambulance" class="w-3.5 h-3.5 text-red-600"></i> Ambulance Login
+      </button>
+      <button
+        class="mobile-nav-chip font-extrabold px-3 py-1.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 shadow-sm shrink-0 flex items-center gap-1.5"
+        data-network-role="ADMIN">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-purple-600"></i> Admin Portal
+      </button>
     </div>
 
     <!-- Mobile Drawer Menu -->
     <div id="mobile-drawer" class="mobile-drawer hidden">
       <div class="px-4 pt-3 pb-6 flex flex-col gap-2">
         <a href="#home" class="mobile-nav-link" data-target="home-section">
-          <i data-lucide="home" class="w-5 h-5"></i> Home
-        </a>
-        <a href="#quick-guides" class="mobile-nav-link" data-target="guides-section">
-          <i data-lucide="zap" class="w-5 h-5"></i> Emergency Protocols
-        </a>
-        <a href="#ai-assistant" class="mobile-nav-link" data-target="chatbot-section">
-          <i data-lucide="bot" class="w-5 h-5"></i> AI First-Aid Assistant
+          <i data-lucide="home" class="w-5 h-5 text-blue-600"></i> Home
         </a>
         <a href="#hospitals" class="mobile-nav-link" data-target="hospitals-section">
-          <i data-lucide="map-pin" class="w-5 h-5"></i> Nearby Hospitals
+          <i data-lucide="map-pin" class="w-5 h-5 text-blue-600"></i> Nearby Hospitals
         </a>
-        <a href="#emergency-contacts" class="mobile-nav-link" data-target="contacts-section">
-          <i data-lucide="phone-call" class="w-5 h-5"></i> Hotlines
+        <a href="#emergency-network" class="mobile-nav-link" data-target="emergency-network-section"
+          data-network-role="HOSPITAL">
+          <i data-lucide="hospital" class="w-5 h-5 text-blue-600"></i> Hospital Portal & Signup
         </a>
-        <a href="#about" class="mobile-nav-link" data-target="about-section">
-          <i data-lucide="info" class="w-5 h-5"></i> About Project
+        <a href="#emergency-network" class="mobile-nav-link" data-target="emergency-network-section"
+          data-network-role="AMBULANCE_DRIVER">
+          <i data-lucide="ambulance" class="w-5 h-5 text-red-600"></i> Ambulance Driver Login
+        </a>
+        <a href="#emergency-network" class="mobile-nav-link" data-target="emergency-network-section"
+          data-network-role="ADMIN">
+          <i data-lucide="shield-check" class="w-5 h-5 text-purple-600"></i> Admin Portal & Complaints
         </a>
 
         <div class="pt-3 border-t border-slate-200 flex flex-col gap-2 mt-2">
-          <button id="mobile-siren-btn" class="btn btn-outline-danger w-full justify-center">
-            <i data-lucide="siren" class="w-5 h-5"></i> Emergency Siren Sound
+          <button id="mobile-complaint-btn" class="btn btn-outline text-slate-700 w-full justify-center">
+            <i data-lucide="message-square-warning" class="w-5 h-5 text-amber-600"></i> Submit Complaint / Feedback
           </button>
           <a href="tel:108" class="btn btn-emergency-direct w-full justify-center">
             <i data-lucide="phone" class="w-5 h-5"></i> Call Emergency 108 / 911
@@ -130,50 +165,52 @@
     <section id="home-section" class="hero-section relative overflow-hidden py-12 md:py-20">
       <div class="container mx-auto px-4 relative z-10">
         <div class="max-w-4xl mx-auto text-center">
-          
+
           <!-- Badge -->
-          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-100/80 border border-red-200 text-red-700 text-sm font-semibold mb-6 shadow-sm animate-bounce-subtle">
+          <div
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-100/80 border border-red-200 text-red-700 text-sm font-semibold mb-6 shadow-sm animate-bounce-subtle">
             <span class="w-2.5 h-2.5 rounded-full bg-red-600 animate-ping"></span>
             <span>24/7 AI-Powered Emergency Guidance & Response</span>
           </div>
 
           <!-- Main Heading -->
           <h1 class="hero-title mb-6">
-            Instant <span class="gradient-text-blue">First-Aid AI</span> & Emergency Care <span class="gradient-text-red">When Every Second Counts</span>
+            Instant <span class="gradient-text-blue">First-Aid AI</span> & Emergency Care <span
+              class="gradient-text-red">When Every Second Counts</span>
           </h1>
 
           <p class="hero-subtitle mb-8 max-w-2xl mx-auto">
-            PANIC-FREE emergency response. Ask our medical AI for step-by-step first-aid instructions, or instantly find nearby hospitals and dispatch emergency services.
+            PANIC-FREE emergency response. Ask our medical AI for step-by-step first-aid instructions, or instantly find
+            nearby hospitals and dispatch emergency services.
           </p>
 
-          <!-- Quick AI Search Prompt Bar -->
-          <div class="hero-prompt-card max-w-2xl mx-auto mb-10">
-            <div class="flex flex-col sm:flex-row items-center gap-2 p-2 bg-white rounded-2xl shadow-xl border border-blue-100">
-              <div class="flex items-center gap-3 px-3 py-2 w-full">
-                <i data-lucide="search" class="w-5 h-5 text-slate-400 shrink-0"></i>
-                <input type="text" id="hero-ai-input" placeholder="E.g., 'What to do for deep bleeding?' or 'Child choking...'" class="w-full bg-transparent border-none outline-none text-slate-800 text-base placeholder-slate-400">
-              </div>
-              <button id="hero-ai-submit" class="btn btn-primary w-full sm:w-auto shrink-0 flex items-center justify-center gap-2 px-6 py-3">
-                <i data-lucide="sparkles" class="w-4 h-4"></i> Ask AI
+          <!-- Quick Portal Action Bar -->
+          <div class="flex justify-center mb-8">
+            <div class="hero-portal-actions w-full sm:w-auto shrink-0 flex flex-wrap justify-center gap-2">
+              <button type="button" class="btn btn-primary flex items-center justify-center gap-2 px-4 py-3"
+                data-network-role="HOSPITAL">
+                <i data-lucide="hospital" class="w-4 h-4"></i> Hospital Portal & Signup
               </button>
-            </div>
-
-            <!-- Suggestion Badges -->
-            <div class="flex flex-wrap items-center justify-center gap-2 mt-4 text-xs">
-              <span class="text-slate-500 font-medium">Quick ask:</span>
-              <button class="hero-chip" data-prompt="First aid for severe burn?">🔥 Burns</button>
-              <button class="hero-chip" data-prompt="How to help someone who is choking?">🫁 Choking</button>
-              <button class="hero-chip" data-prompt="What to do for snake bite?">🐍 Snake Bite</button>
-              <button class="hero-chip" data-prompt="Step by step CPR procedure?">🫀 CPR Steps</button>
+              <button type="button" class="btn btn-danger flex items-center justify-center gap-2 px-4 py-3"
+                data-network-role="AMBULANCE_DRIVER">
+                <i data-lucide="ambulance" class="w-4 h-4"></i> Ambulance Driver Login
+              </button>
+              <button type="button"
+                class="btn btn-outline flex items-center justify-center gap-2 px-4 py-3 bg-white font-semibold text-slate-800 border-slate-300"
+                data-network-role="ADMIN">
+                <i data-lucide="shield-check" class="w-4 h-4 text-purple-600"></i> Admin Portal
+              </button>
             </div>
           </div>
 
+
+
           <!-- CTA Buttons -->
           <div class="flex flex-wrap items-center justify-center gap-4">
-            <a href="#ai-assistant" class="btn btn-hero-primary" data-target="chatbot-section">
+            <a href="#chatbot-section" class="btn btn-hero-primary" data-action="launch-ai">
               <i data-lucide="bot" class="w-5 h-5"></i> Launch AI First-Aid Assistant
             </a>
-            <a href="#hospitals" class="btn btn-hero-secondary" data-target="hospitals-section">
+            <a href="#hospitals-section" class="btn btn-hero-secondary" data-action="locate-hospitals">
               <i data-lucide="map-pin" class="w-5 h-5"></i> Locate Nearby Hospitals
             </a>
             <button id="hero-sos-trigger" class="btn btn-hero-sos">
@@ -233,7 +270,8 @@
       <div class="container mx-auto px-4">
         <div class="text-center max-w-2xl mx-auto mb-12">
           <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-3">Why RESQ AI Saves Lives</h2>
-          <p class="text-slate-600 text-base">In emergencies, confusion delays action. RESQ AI bridges the gap between panic and professional medical arrival.</p>
+          <p class="text-slate-600 text-base">In emergencies, confusion delays action. RESQ AI bridges the gap between
+            panic and professional medical arrival.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -242,7 +280,8 @@
               <i data-lucide="bot" class="w-6 h-6"></i>
             </div>
             <h3 class="feature-title">AI First-Aid Guidance</h3>
-            <p class="feature-desc">Provides non-diagnostic, step-by-step emergency instructions formatted clearly with bullet points.</p>
+            <p class="feature-desc">Provides non-diagnostic, step-by-step emergency instructions formatted clearly with
+              bullet points.</p>
           </div>
 
           <div class="feature-card">
@@ -250,7 +289,8 @@
               <i data-lucide="navigation" class="w-6 h-6"></i>
             </div>
             <h3 class="feature-title">GPS Hospital Finder</h3>
-            <p class="feature-desc">Instantly lists nearby hospitals & trauma centers with live distance, ratings, phone numbers, and navigation.</p>
+            <p class="feature-desc">Instantly lists nearby hospitals & trauma centers with live distance, ratings, phone
+              numbers, and navigation.</p>
           </div>
 
           <div class="feature-card">
@@ -258,7 +298,8 @@
               <i data-lucide="radio" class="w-6 h-6"></i>
             </div>
             <h3 class="feature-title">Instant SOS Broadcast</h3>
-            <p class="feature-desc">One-tap location broadcast tool allows copying precise GPS coordinates to send to emergency responders.</p>
+            <p class="feature-desc">One-tap location broadcast tool allows copying precise GPS coordinates to send to
+              emergency responders.</p>
           </div>
 
           <div class="feature-card">
@@ -266,72 +307,74 @@
               <i data-lucide="life-buoy" class="w-6 h-6"></i>
             </div>
             <h3 class="feature-title">Quick Action Protocols</h3>
-            <p class="feature-desc">Dedicated emergency cards for burns, bleeding, choking, fractures, electric shocks, and snake bites.</p>
+            <p class="feature-desc">Dedicated emergency cards for burns, bleeding, choking, fractures, electric shocks,
+              and snake bites.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. Quick Emergency Protocols Section -->
-    <section id="guides-section" class="py-16 bg-slate-100/70">
-      <div class="container mx-auto px-4">
-        <div class="flex flex-col md:flex-row md:items-end justify-between mb-10">
-          <div>
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-red-100 text-red-700 text-xs font-bold uppercase tracking-wider mb-2">
-              <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> Common Scenarios
-            </div>
-            <h2 class="text-3xl font-extrabold text-slate-900">Quick Emergency Protocols</h2>
-            <p class="text-slate-600 mt-1">Select an emergency category for immediate step-by-step guidance from RESQ AI.</p>
-          </div>
-        </div>
 
-        <!-- 7 Quick Cards Grid -->
-        <div id="quick-cards-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <!-- Dynamically populated or rendered in template -->
-        </div>
-      </div>
+
+    <!-- 7 Quick Cards Grid -->
+    <div id="quick-cards-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <!-- Dynamically populated or rendered in template -->
+    </div>
+    </div>
     </section>
 
     <!-- 3. AI Chatbot Section -->
     <section id="chatbot-section" class="py-16 bg-white">
       <div class="container mx-auto px-4">
-        
+
         <!-- Section Header -->
         <div class="text-center max-w-3xl mx-auto mb-8">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold uppercase tracking-wider mb-3">
+          <div
+            class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold uppercase tracking-wider mb-3">
             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI Medical Assistant
           </div>
           <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900">RESQ AI First-Aid Chatbot</h2>
-          <p class="text-slate-600 mt-2">Ask any first-aid question or select from common emergency prompts below for immediate advice.</p>
+          <p class="text-slate-600 mt-2">Ask any first-aid question or select from common emergency prompts below for
+            immediate advice.</p>
         </div>
 
         <!-- Medical Disclaimer Banner (Mandatory Requirement) -->
-        <div class="disclaimer-banner max-w-4xl mx-auto mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-3 shadow-sm">
+        <div
+          class="disclaimer-banner max-w-4xl mx-auto mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-3 shadow-sm">
           <i data-lucide="shield-alert" class="w-6 h-6 text-amber-600 shrink-0 mt-0.5"></i>
           <div>
             <div class="font-bold text-sm text-amber-900">MEDICAL DISCLAIMER</div>
             <p class="text-sm text-amber-800 leading-relaxed mt-0.5">
-              This chatbot provides <strong>first-aid information only</strong> and is <strong>not a substitute for professional medical care</strong>. In any severe or life-threatening situation, call emergency services (<a href="tel:108" class="underline font-bold text-amber-950">108</a> / <a href="tel:911" class="underline font-bold text-amber-950">911</a>) immediately.
+              This chatbot provides <strong>first-aid information only</strong> and is <strong>not a substitute for
+                professional medical care</strong>. In any severe or life-threatening situation, call emergency services
+              (<a href="tel:108" class="underline font-bold text-amber-950">108</a> / <a href="tel:911"
+                class="underline font-bold text-amber-950">911</a>) immediately.
             </p>
           </div>
         </div>
 
         <!-- Chat Container Card -->
-        <div class="chatbot-container max-w-4xl mx-auto bg-slate-900 text-slate-100 rounded-2xl shadow-2xl border border-slate-800 overflow-hidden flex flex-col h-[620px]">
-          
+        <div
+          class="chatbot-container max-w-4xl mx-auto bg-slate-900 text-slate-100 rounded-2xl shadow-2xl border border-slate-800 overflow-hidden flex flex-col h-[620px]">
+
           <!-- Chat Header -->
-          <div class="chat-header px-6 py-4 bg-slate-800/90 border-b border-slate-700/80 flex items-center justify-between">
+          <div
+            class="chat-header px-6 py-4 bg-slate-800/90 border-b border-slate-700/80 flex items-center justify-between">
             <div class="flex items-center gap-3">
               <div class="relative">
-                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md">
+                <div
+                  class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md">
                   <i data-lucide="bot" class="w-6 h-6"></i>
                 </div>
-                <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-slate-900"></span>
+                <span
+                  class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-slate-900"></span>
               </div>
               <div>
                 <h3 class="font-bold text-base text-white flex items-center gap-2">
                   RESQ AI Emergency Assistant
-                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-mono font-medium border border-blue-500/30">Gemini 2.5 Active</span>
+                  <span
+                    class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-mono font-medium border border-blue-500/30">Gemini
+                    2.5 Ready</span>
                 </h3>
                 <p class="text-xs text-slate-400">First-Aid Guidance Only • Non-Diagnostic</p>
               </div>
@@ -342,7 +385,8 @@
               <button id="clear-chat-btn" class="btn-chat-icon" title="Clear Chat History">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
-              <button id="chat-audio-toggle" class="btn-chat-icon text-slate-300 hover:text-emerald-400" title="Audio Readout (Speech)">
+              <button id="chat-audio-toggle" class="btn-chat-icon text-slate-300 hover:text-emerald-400"
+                title="Audio Readout (Speech)">
                 <i data-lucide="volume-2" class="w-4 h-4"></i>
               </button>
             </div>
@@ -350,20 +394,24 @@
 
           <!-- Chat Messages Scroll Area -->
           <div id="chat-messages" class="chat-messages flex-1 p-6 overflow-y-auto space-y-4">
-            
+
             <!-- Welcome Message -->
             <div class="chat-bubble ai-bubble flex gap-3">
-              <div class="w-8 h-8 rounded-full bg-blue-600 shrink-0 flex items-center justify-center text-white text-xs font-bold mt-1">
+              <div
+                class="w-8 h-8 rounded-full bg-blue-600 shrink-0 flex items-center justify-center text-white text-xs font-bold mt-1">
                 <i data-lucide="bot" class="w-4 h-4"></i>
               </div>
-              <div class="chat-content bg-slate-800 border border-slate-700/80 rounded-2xl rounded-tl-none p-4 max-w-[85%] text-slate-200 text-sm leading-relaxed shadow-sm">
+              <div
+                class="chat-content bg-slate-800 border border-slate-700/80 rounded-2xl rounded-tl-none p-4 max-w-[85%] text-slate-200 text-sm leading-relaxed shadow-sm">
                 <div class="font-bold text-blue-400 mb-1 flex items-center gap-1.5">
                   <i data-lucide="heart-handshake" class="w-4 h-4"></i> Emergency Assistant Ready
                 </div>
-                <p>Hello! I am your <strong>RESQ AI First-Aid Assistant</strong>. Describe the injury or medical situation, and I will give you step-by-step first-aid guidance.</p>
-                
+                <p>Hello! I am your <strong>RESQ AI First-Aid Assistant</strong>. Describe the injury or medical
+                  situation, and I will give you step-by-step first-aid guidance.</p>
+
                 <div class="mt-3 pt-3 border-t border-slate-700/60 text-xs text-slate-400">
-                  <strong class="text-red-400 font-semibold">Important:</strong> If anyone is unconscious, not breathing, or severely bleeding, call emergency services <strong>(108 / 911)</strong> immediately!
+                  <strong class="text-red-400 font-semibold">Important:</strong> If anyone is unconscious, not
+                  breathing, or severely bleeding, call emergency services <strong>(108 / 911)</strong> immediately!
                 </div>
               </div>
             </div>
@@ -371,12 +419,16 @@
           </div>
 
           <!-- Quick Suggestion Chips Bar -->
-          <div class="chat-chips-bar px-4 py-2 bg-slate-800/40 border-t border-slate-800 overflow-x-auto flex items-center gap-2 text-xs">
+          <div
+            class="chat-chips-bar px-4 py-2 bg-slate-800/40 border-t border-slate-800 overflow-x-auto flex items-center gap-2 text-xs">
             <span class="text-slate-400 text-[11px] font-medium shrink-0">Suggestions:</span>
             <button class="chat-chip" data-prompt="How to treat a 2nd degree burn?">🔥 Burns</button>
-            <button class="chat-chip" data-prompt="What is the first aid for choking in an adult?">🫁 Adult Choking</button>
-            <button class="chat-chip" data-prompt="How to stop severe bleeding from a leg cut?">🩸 Severe Bleeding</button>
-            <button class="chat-chip" data-prompt="First aid steps for an electric shock victim?">⚡ Electric Shock</button>
+            <button class="chat-chip" data-prompt="What is the first aid for choking in an adult?">🫁 Adult
+              Choking</button>
+            <button class="chat-chip" data-prompt="How to stop severe bleeding from a leg cut?">🩸 Severe
+              Bleeding</button>
+            <button class="chat-chip" data-prompt="First aid steps for an electric shock victim?">⚡ Electric
+              Shock</button>
             <button class="chat-chip" data-prompt="What to do immediately after a snake bite?">🐍 Snake Bite</button>
             <button class="chat-chip" data-prompt="How to stabilize a suspected arm fracture?">🦴 Fracture</button>
           </div>
@@ -384,13 +436,16 @@
           <!-- Input Controls -->
           <div class="chat-input-area p-4 bg-slate-800 border-t border-slate-700/80">
             <form id="chat-form" class="flex items-center gap-2">
-              <input type="text" id="chat-input" placeholder="Type your first-aid question here..." class="flex-1 bg-slate-900 border border-slate-700 focus:border-blue-500 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition-colors">
-              
-              <button type="button" id="voice-input-btn" class="btn-chat-action text-slate-400 hover:text-blue-400" title="Voice Input (Speech-to-Text)">
+              <input type="text" id="chat-input" placeholder="Type your first-aid question here..."
+                class="flex-1 bg-slate-900 border border-slate-700 focus:border-blue-500 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition-colors">
+
+              <button type="button" id="voice-input-btn" class="btn-chat-action text-slate-400 hover:text-blue-400"
+                title="Voice Input (Speech-to-Text)">
                 <i data-lucide="mic" class="w-5 h-5"></i>
               </button>
 
-              <button type="submit" id="chat-submit-btn" class="btn btn-primary px-5 py-3 rounded-xl flex items-center gap-2 text-sm font-semibold">
+              <button type="submit" id="chat-submit-btn"
+                class="btn btn-primary px-5 py-3 rounded-xl flex items-center gap-2 text-sm font-semibold">
                 <span>Send</span>
                 <i data-lucide="send" class="w-4 h-4"></i>
               </button>
@@ -405,14 +460,16 @@
     <!-- 4. Hospitals & Ambulance Locator Section -->
     <section id="hospitals-section" class="py-16 bg-slate-100/80">
       <div class="container mx-auto px-4">
-        
+
         <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-8 gap-4">
           <div>
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-blue-100 text-blue-800 text-xs font-bold uppercase tracking-wider mb-2">
+            <div
+              class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-blue-100 text-blue-800 text-xs font-bold uppercase tracking-wider mb-2">
               <i data-lucide="cross" class="w-3.5 h-3.5"></i> Emergency Locator
             </div>
             <h2 class="text-3xl font-extrabold text-slate-900">Nearby Hospitals & Ambulance Services</h2>
-            <p class="text-slate-600 mt-1">Real-time GPS proximity search for nearest emergency medical centers, trauma units, and ambulance hubs.</p>
+            <p class="text-slate-600 mt-1">Real-time GPS proximity search for nearest emergency medical centers, trauma
+              units, and ambulance hubs.</p>
           </div>
 
           <!-- Action Buttons -->
@@ -425,7 +482,8 @@
         </div>
 
         <!-- User Location Status Bar -->
-        <div id="user-location-bar" class="p-4 mb-6 rounded-xl bg-white border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div id="user-location-bar"
+          class="p-4 mb-6 rounded-xl bg-white border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
               <i data-lucide="navigation-2" class="w-5 h-5"></i>
@@ -437,15 +495,17 @@
           </div>
 
           <div class="flex items-center gap-2 w-full sm:w-auto">
-            <input type="text" id="hospital-search-input" placeholder="Filter hospitals by name or area..." class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500 w-full sm:w-64">
+            <input type="text" id="hospital-search-input" placeholder="Filter hospitals by name or area..."
+              class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500 w-full sm:w-64">
           </div>
         </div>
 
         <!-- Main Map & Cards Split Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          
+
           <!-- Interactive Map Container (7 cols) -->
-          <div class="lg:col-span-7 bg-white rounded-2xl shadow-lg border border-slate-200/90 overflow-hidden flex flex-col h-[500px]">
+          <div
+            class="lg:col-span-7 bg-white rounded-2xl shadow-lg border border-slate-200/90 overflow-hidden flex flex-col h-[500px]">
             <div class="p-3 bg-slate-800 text-slate-200 text-xs font-semibold flex items-center justify-between">
               <span class="flex items-center gap-1.5">
                 <i data-lucide="map" class="w-4 h-4 text-blue-400"></i> Interactive Emergency Map
@@ -467,12 +527,15 @@
       </div>
     </section>
 
+
+
     <!-- 5. Emergency Contacts Section -->
     <section id="contacts-section" class="py-16 bg-white border-t border-slate-200">
       <div class="container mx-auto px-4">
-        
+
         <div class="text-center max-w-2xl mx-auto mb-12">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-red-100 text-red-800 text-xs font-bold uppercase tracking-wider mb-2">
+          <div
+            class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-red-100 text-red-800 text-xs font-bold uppercase tracking-wider mb-2">
             <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> Immediate Hotlines
           </div>
           <h2 class="text-3xl font-extrabold text-slate-900">National Emergency Contacts</h2>
@@ -480,7 +543,7 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
-          
+
           <!-- Ambulance -->
           <div class="contact-card border-red-200 bg-red-50/50">
             <div class="contact-icon text-red-600 bg-red-100">
@@ -538,45 +601,27 @@
       </div>
     </section>
 
-    <!-- 7. About Page & Future Scope Section -->
-    <section id="about-section" class="py-16 bg-slate-900 text-slate-100">
-      <div class="container mx-auto px-4">
-        
-        <div class="max-w-4xl mx-auto text-center mb-16">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-bold uppercase tracking-wider mb-4 border border-blue-500/30">
-            <i data-lucide="award" class="w-3.5 h-3.5"></i> Project Showcase
-          </div>
-          <h2 class="text-3xl md:text-5xl font-extrabold text-white mb-4">About RESQ AI</h2>
-          <p class="text-slate-400 text-base md:text-lg max-w-2xl mx-auto">
-            An intelligent healthcare emergency assistant built to reduce panic, save crucial seconds, and connect victims directly with medical assistance.
-          </p>
-        </div>
-
-        <div id="about-content-area" class="max-w-5xl mx-auto space-y-12">
-          <!-- Dynamically populated by aboutSection.js -->
-        </div>
-
-      </div>
-    </section>
-
   </main>
 
-  <!-- 3. Floating SOS Emergency Button (Visible on ALL Pages) -->
-  <button id="floating-sos-btn" class="floating-sos-btn shadow-2xl" title="Instant Emergency SOS Lookup">
+  <!-- 3. Floating Emergency Button (Visible on ALL Pages) -->
+  <button id="floating-sos-btn" class="floating-sos-btn shadow-2xl"
+    title="Click to Automatically Call Nearest Ambulance Driver">
     <div class="sos-pulse-ring"></div>
-    <div class="sos-btn-content flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-gradient-to-r from-red-600 to-red-700 text-white font-extrabold text-base tracking-wider uppercase border-2 border-white shadow-xl">
-      <i data-lucide="siren" class="w-6 h-6 animate-spin-slow"></i>
-      <span>🚨 SOS Emergency</span>
+    <div
+      class="sos-btn-content flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-gradient-to-r from-red-600 to-red-700 text-white font-extrabold text-base tracking-wider uppercase border-2 border-white shadow-xl">
+      <i data-lucide="phone-call" class="w-6 h-6 animate-pulse"></i>
+      <span>🚨 EMERGENCY</span>
     </div>
   </button>
 
   <!-- Emergency SOS Modal -->
   <div id="sos-modal" class="modal-backdrop hidden">
     <div class="modal-card max-w-xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-red-100">
-      
+
       <!-- Modal Header -->
       <div class="bg-gradient-to-r from-red-600 to-red-700 text-white p-6 relative">
-        <button id="close-sos-modal" class="absolute top-4 right-4 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full transition-colors">
+        <button id="close-sos-modal"
+          class="absolute top-4 right-4 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full transition-colors">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
         <div class="flex items-center gap-3 mb-2">
@@ -592,14 +637,15 @@
 
       <!-- Modal Body -->
       <div class="p-6 space-y-5">
-        
+
         <!-- Live Location Card -->
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase text-slate-500 flex items-center gap-1.5">
               <i data-lucide="map-pin" class="w-4 h-4 text-red-500"></i> Your Current GPS Coordinates
             </span>
-            <button id="sos-copy-coords-btn" class="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1">
+            <button id="sos-copy-coords-btn"
+              class="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy SOS Link
             </button>
           </div>
@@ -653,12 +699,14 @@
       </div>
 
       <p class="text-xs text-slate-600 mb-4 leading-relaxed">
-        RESQ AI works out of the box with an embedded first-aid safety engine. To use live Google Gemini AI calls, enter your Gemini API Key below.
+        RESQ AI works out of the box with an embedded first-aid safety engine. To use live Google Gemini AI calls, enter
+        your Gemini API Key below.
       </p>
 
       <div class="space-y-3 mb-5">
         <label class="block text-xs font-semibold text-slate-700">Gemini API Key</label>
-        <input type="password" id="gemini-api-key-input" placeholder="AIzaSy..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-blue-500 font-mono">
+        <input type="password" id="gemini-api-key-input" placeholder="AIzaSy..."
+          class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-blue-500 font-mono">
         <div class="text-[11px] text-slate-500">Key is saved securely in local browser storage only.</div>
       </div>
 
@@ -669,20 +717,123 @@
     </div>
   </div>
 
+  <!-- Submit Complaint Modal -->
+  <div id="complaint-modal" class="modal-backdrop hidden">
+    <div class="modal-card max-w-lg w-full bg-white rounded-2xl shadow-2xl p-6 border border-slate-200">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
+        <h3 class="font-extrabold text-lg text-slate-900 flex items-center gap-2">
+          <i data-lucide="message-square-warning" class="w-5 h-5 text-amber-600"></i> Submit Complaint / Feedback
+        </h3>
+        <button id="close-complaint-modal" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="complaint-form" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Your Name</label>
+            <input type="text" name="name" required placeholder="John Doe"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Email / Phone</label>
+            <input type="text" name="contact" required placeholder="john@example.com"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-blue-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Category</label>
+            <select name="category"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-blue-500 bg-white">
+              <option value="Ambulance Service">Ambulance Service Delay/Conduct</option>
+              <option value="Hospital Information">Hospital Information / Bed Data</option>
+              <option value="Technical Issue">Technical Issue / GPS Error</option>
+              <option value="General Feedback">General Feedback</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Priority</label>
+            <select name="priority"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-blue-500 bg-white">
+              <option value="HIGH">High Priority</option>
+              <option value="MEDIUM" selected>Medium Priority</option>
+              <option value="LOW">Low Priority</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Subject</label>
+          <input type="text" name="subject" required placeholder="Brief summary of issue..."
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-blue-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Detailed Description</label>
+          <textarea name="description" required rows="3" placeholder="Provide complete details..."
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-blue-500"></textarea>
+        </div>
+
+        <div id="complaint-status-msg" class="text-xs font-semibold"></div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancel-complaint-btn" class="btn btn-ghost text-xs">Cancel</button>
+          <button type="submit" class="btn btn-primary text-xs px-5 py-2">Submit Complaint</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Separate Dedicated Portal Window (Hospital, Ambulance Driver & Admin) -->
+  <div id="portal-modal" class="modal-backdrop hidden z-50">
+    <div
+      class="modal-card max-w-4xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200 flex flex-col max-h-[90vh] my-auto">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="portal-modal-title" class="font-extrabold text-base text-white">Emergency Response Portal</h3>
+            <p class="text-xs text-slate-400">Dedicated operational system for Hospitals, Ambulance Drivers & System
+              Admins</p>
+          </div>
+        </div>
+        <button id="close-portal-modal"
+          class="text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 p-2 rounded-full transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body (Renders the App Dashboard/Forms) -->
+      <div class="p-6 overflow-y-auto flex-1 bg-slate-50">
+        <div id="emergency-network-app" class="network-app">
+          <div class="network-loading"><span class="network-spinner"></span> Loading portal...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer class="bg-slate-950 text-slate-400 py-12 border-t border-slate-800">
     <div class="container mx-auto px-4">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
-        
+
         <div class="md:col-span-1">
           <div class="flex items-center gap-2 mb-3">
             <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold">
               <i data-lucide="heart-pulse" class="w-5 h-5"></i>
             </div>
-            <span class="text-white font-extrabold text-xl tracking-tight">RESQ <span class="text-blue-500">AI</span></span>
+            <span class="text-white font-extrabold text-xl tracking-tight">RESQ <span
+                class="text-blue-500">AI</span></span>
           </div>
           <p class="text-xs text-slate-400 leading-relaxed mb-4">
-            Intelligent Emergency First Aid Assistant combining AI guidance with rapid hospital and ambulance geolocation.
+            Intelligent Emergency First Aid Assistant combining AI guidance with rapid hospital and ambulance
+            geolocation.
           </p>
           <div class="text-xs text-red-400 font-semibold flex items-center gap-1">
             <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> For medical emergencies, call 108 / 911 immediately.
@@ -693,27 +844,35 @@
           <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Quick Navigation</h4>
           <ul class="space-y-2 text-xs">
             <li><a href="#home" class="hover:text-blue-400 transition-colors">Home</a></li>
-            <li><a href="#quick-guides" class="hover:text-blue-400 transition-colors">Emergency Protocols</a></li>
-            <li><a href="#ai-assistant" class="hover:text-blue-400 transition-colors">AI First-Aid Assistant</a></li>
             <li><a href="#hospitals" class="hover:text-blue-400 transition-colors">Nearby Hospitals</a></li>
-            <li><a href="#about" class="hover:text-blue-400 transition-colors">About Project</a></li>
+            <li><a href="#emergency-network" data-network-role="HOSPITAL"
+                class="hover:text-blue-400 transition-colors">Hospital Portal & Signup</a></li>
+            <li><a href="#emergency-network" data-network-role="AMBULANCE_DRIVER"
+                class="hover:text-blue-400 transition-colors">Ambulance Driver Login</a></li>
+            <li><a href="#emergency-network" data-network-role="ADMIN"
+                class="hover:text-blue-400 transition-colors">Admin Portal & Complaints</a></li>
           </ul>
         </div>
 
         <div>
           <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Emergency Hotlines</h4>
           <ul class="space-y-2 text-xs">
-            <li class="flex items-center justify-between"><span>Ambulance:</span> <a href="tel:108" class="text-red-400 font-bold hover:underline">108 / 911</a></li>
-            <li class="flex items-center justify-between"><span>Police Control:</span> <a href="tel:100" class="text-blue-400 font-bold hover:underline">100 / 911</a></li>
-            <li class="flex items-center justify-between"><span>Fire Rescue:</span> <a href="tel:101" class="text-amber-400 font-bold hover:underline">101 / 911</a></li>
-            <li class="flex items-center justify-between"><span>Disaster Relief:</span> <a href="tel:1078" class="text-emerald-400 font-bold hover:underline">1078</a></li>
+            <li class="flex items-center justify-between"><span>Ambulance:</span> <a href="tel:108"
+                class="text-red-400 font-bold hover:underline">108 / 911</a></li>
+            <li class="flex items-center justify-between"><span>Police Control:</span> <a href="tel:100"
+                class="text-blue-400 font-bold hover:underline">100 / 911</a></li>
+            <li class="flex items-center justify-between"><span>Fire Rescue:</span> <a href="tel:101"
+                class="text-amber-400 font-bold hover:underline">101 / 911</a></li>
+            <li class="flex items-center justify-between"><span>Disaster Relief:</span> <a href="tel:1078"
+                class="text-emerald-400 font-bold hover:underline">1078</a></li>
           </ul>
         </div>
 
         <div>
           <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4">Disclaimer</h4>
           <p class="text-xs text-slate-400 leading-relaxed">
-            RESQ AI provides basic first-aid instructions only. It does not provide medical diagnoses or replace licensed health professionals.
+            RESQ AI provides basic first-aid instructions only. It does not provide medical diagnoses or replace
+            licensed health professionals.
           </p>
         </div>
 
@@ -727,7 +886,8 @@
 
   <!-- Leaflet JS for Maps -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  
+
   <script type="module" src="./src/main.js"></script>
 </body>
+
 </html>

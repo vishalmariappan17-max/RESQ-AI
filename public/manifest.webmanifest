@@ -1,0 +1,9 @@
+{
+  "name": "RESQ AI Emergency Network",
+  "short_name": "RESQ AI",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f62fe",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

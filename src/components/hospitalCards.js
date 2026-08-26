@@ -38,6 +38,10 @@ export async function initHospitalSection() {
   }
 }
 
+export async function refreshHospitals() {
+  await loadAndRenderHospitals();
+}
+
 async function loadAndRenderHospitals() {
   const locationText = document.getElementById('user-location-text');
   
@@ -126,52 +130,73 @@ function renderHospitalMap(userPos, hospitals) {
   const mapElem = document.getElementById('hospital-map');
   if (!mapElem || typeof L === 'undefined') return;
 
-  if (!leafletMap) {
-    leafletMap = L.map('hospital-map').setView([userPos.lat, userPos.lng], 13);
+  try {
+    if (!leafletMap) {
+      if (mapElem._leaflet_id) {
+        mapElem._leaflet_id = null;
+      }
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(leafletMap);
+      leafletMap = L.map('hospital-map', {
+        zoomControl: true,
+        scrollWheelZoom: false
+      }).setView([userPos.lat, userPos.lng], 13);
 
-    markersGroup = L.layerGroup().addTo(leafletMap);
-  } else {
-    leafletMap.setView([userPos.lat, userPos.lng], 13);
-    markersGroup.clearLayers();
-  }
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(leafletMap);
 
-  // User position marker (Blue circle marker)
-  const userMarker = L.circleMarker([userPos.lat, userPos.lng], {
-    radius: 9,
-    fillColor: "#0f62fe",
-    color: "#ffffff",
-    weight: 3,
-    opacity: 1,
-    fillOpacity: 0.9
-  }).bindPopup(`<b>Your Location</b><br>Lat: ${userPos.lat.toFixed(4)}, Lng: ${userPos.lng.toFixed(4)}`);
-  
-  markersGroup.addLayer(userMarker);
+      markersGroup = L.layerGroup().addTo(leafletMap);
+    } else {
+      leafletMap.setView([userPos.lat, userPos.lng], 13);
+      if (markersGroup) {
+        markersGroup.clearLayers();
+      }
+    }
 
-  // Hospital Markers (Red markers)
-  hospitals.forEach(h => {
-    const marker = L.circleMarker([h.lat, h.lng], {
-      radius: 8,
-      fillColor: "#dc2626",
+    setTimeout(() => {
+      if (leafletMap) leafletMap.invalidateSize();
+    }, 200);
+
+    // User position marker (Blue circle marker)
+    const userMarker = L.circleMarker([userPos.lat, userPos.lng], {
+      radius: 9,
+      fillColor: "#0f62fe",
       color: "#ffffff",
-      weight: 2,
+      weight: 3,
       opacity: 1,
-      fillOpacity: 0.95
-    }).bindPopup(`
-      <div style="font-family: sans-serif; font-size: 12px;">
-        <strong style="color: #0f172a; font-size: 13px;">${h.name}</strong><br>
-        <span style="color: #0f62fe; font-weight: bold;">📍 ${h.distanceKm} km away</span> • Rating: ${h.rating} ★<br>
-        <small style="color: #64748b;">${h.address}</small><br>
-        <div style="margin-top: 6px;">
-          <a href="${h.directionsUrl}" target="_blank" style="background: #0f62fe; color: #fff; padding: 3px 8px; border-radius: 4px; text-decoration: none; font-weight: bold;">Get Directions</a>
-        </div>
-      </div>
-    `);
+      fillOpacity: 0.9
+    }).bindPopup(`<b>Your Location</b><br>Lat: ${userPos.lat.toFixed(4)}, Lng: ${userPos.lng.toFixed(4)}`);
+    
+    if (markersGroup) {
+      markersGroup.addLayer(userMarker);
+    }
 
-    markersGroup.addLayer(marker);
-  });
+    // Hospital Markers (Red markers)
+    hospitals.forEach(h => {
+      const marker = L.circleMarker([h.lat, h.lng], {
+        radius: 8,
+        fillColor: "#dc2626",
+        color: "#ffffff",
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.95
+      }).bindPopup(`
+        <div style="font-family: sans-serif; font-size: 12px;">
+          <strong style="color: #0f172a; font-size: 13px;">${h.name}</strong><br>
+          <span style="color: #0f62fe; font-weight: bold;">📍 ${h.distanceKm} km away</span> • Rating: ${h.rating} ★<br>
+          <small style="color: #64748b;">${h.address}</small><br>
+          <div style="margin-top: 6px;">
+            <a href="${h.directionsUrl}" target="_blank" rel="noopener noreferrer" style="background: #0f62fe; color: #fff; padding: 4px 10px; border-radius: 6px; text-decoration: none; font-weight: bold; display: inline-block;">Get Directions</a>
+          </div>
+        </div>
+      `);
+
+      if (markersGroup) {
+        markersGroup.addLayer(marker);
+      }
+    });
+  } catch (err) {
+    console.error("Leaflet Map Error:", err);
+  }
 }
