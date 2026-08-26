@@ -1,6 +1,6 @@
 # 🚑 RESQ AI
 
-An AI-powered emergency first-aid web application that provides immediate first-aid guidance and helps users quickly locate nearby hospitals and ambulance services.
+An AI-powered emergency first-aid web application that provides immediate first-aid guidance and helps users quickly locate nearby hospitals and ambulance services.It also has a seperate hospital login so that the bood banks can get the information of the donors who are within the nearby range
 
 > ⚠️ **Disclaimer:** This application provides first-aid guidance only. It is not a substitute for professional medical care. In life-threatening situations, contact emergency services immediately.
 
